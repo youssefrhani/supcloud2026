@@ -6,6 +6,8 @@ import { ToastProvider } from './components/Toasts';
 import { UploadsProvider } from './components/Uploads';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
 import { DrivePage } from './pages/DrivePage';
+import { SettingsPage } from './pages/SettingsPage';
+import { TrashPage } from './pages/TrashPage';
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -33,6 +35,8 @@ export default function App() {
             >
               <Route path="/" element={<DrivePage />} />
               <Route path="/folders/:folderId" element={<DrivePage />} />
+              <Route path="/trash" element={<TrashPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
