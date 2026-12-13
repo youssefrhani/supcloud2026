@@ -1,4 +1,4 @@
-import { ChevronRight, Folder, HardDrive } from 'lucide-react';
+import { ChevronDown, Folder, HardDrive } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { driveApi } from '../api/endpoints';
 import type { DriveItem, FolderSummary } from '../api/types';
@@ -42,7 +42,7 @@ export function MoveDialog({ entry, onMove, onClose }: MoveDialogProps) {
             style={{ paddingLeft: 8 + depth * 18 }}
             onClick={() => setSelected(f.id)}
           >
-            {children.has(f.id) ? <ChevronRight size={14} /> : <span style={{ width: 14 }} />}
+            {children.has(f.id) ? <ChevronDown size={14} /> : <span style={{ width: 14 }} />}
             <Folder size={16} /> {f.name}
           </button>
           {renderLevel(f.id, depth + 1)}
