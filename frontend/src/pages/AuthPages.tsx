@@ -151,7 +151,9 @@ export function RegisterPage() {
           <input type="email" autoComplete="email" required value={form.email} onChange={update('email')} />
         </label>
         <label>
-          Mot de passe <span className="muted">(8 caractères minimum)</span>
+          <span>
+            Mot de passe <span className="muted">(8 caractères minimum)</span>
+          </span>
           <input
             type="password"
             autoComplete="new-password"

@@ -1,6 +1,7 @@
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
+import { config } from './config/env';
 import { requireCsrfHeader } from './middleware/auth';
 import { errorHandler, notFoundHandler } from './middleware/error';
 import { authRouter } from './modules/auth/auth.routes';
@@ -14,7 +15,14 @@ export function createApp() {
 
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
-  app.use(helmet());
+  app.use(
+    helmet({
+      // The API returns JSON; file content responses set their own policy.
+      contentSecurityPolicy: false,
+      // HSTS only makes sense when the app is served over HTTPS.
+      strictTransportSecurity: config.cookieSecure,
+    }),
+  );
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 

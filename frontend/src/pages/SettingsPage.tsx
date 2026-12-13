@@ -94,7 +94,9 @@ function PasswordCard() {
           </label>
         )}
         <label>
-          Nouveau mot de passe <span className="muted">(8 caractères minimum)</span>
+          <span>
+            Nouveau mot de passe <span className="muted">(8 caractères minimum)</span>
+          </span>
           <input type="password" autoComplete="new-password" required minLength={8} value={form.next} onChange={update('next')} />
         </label>
         <label>

@@ -51,8 +51,15 @@ filesRouter.get('/:id/content', async (req, res) => {
     res.status(415).json({ error: { code: 'NO_PREVIEW', message: 'This file type cannot be previewed' } });
     return;
   }
+  // Previews are never allowed to run scripts. PDFs are left without CSP so the
+  // browser's built-in PDF viewer (a plugin) can render them.
+  const csp =
+    file.preview.type === 'pdf'
+      ? {}
+      : { 'Content-Security-Policy': "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox" };
   res.sendFile(file.path, {
     headers: {
+      ...csp,
       'Content-Type': file.preview.contentType,
       'Content-Disposition': `inline; filename*=UTF-8''${encodeURIComponent(file.name)}`,
       'Cache-Control': 'private, max-age=0',
