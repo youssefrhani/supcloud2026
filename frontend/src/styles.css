@@ -175,12 +175,11 @@ input:focus { outline: 2px solid var(--primary-soft); border-color: var(--primar
 .empty-state svg { margin-bottom: 12px; }
 
 /* ---------- item menu ---------- */
-.menu-wrap { position: relative; display: inline-block; }
+.menu-wrap { display: inline-block; }
 .menu {
-  position: absolute; right: 0; top: 100%; z-index: 20; min-width: 210px; padding: 6px;
+  position: fixed; z-index: 45; min-width: 210px; padding: 6px; text-align: left;
   background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow);
 }
-.menu.up { top: auto; bottom: 100%; }
 .menu button {
   display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px;
   border: none; background: none; border-radius: 6px; font: inherit; color: var(--text); cursor: pointer; text-align: left;
