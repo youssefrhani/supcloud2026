@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
+import { githubEnabled } from '../../config/env';
 import { currentUser, requireAuth } from '../../middleware/auth';
 import { getProfile } from '../users/users.service';
 import * as authService from './auth.service';
+import { githubRouter } from './github.routes';
 import { clearSessionCookie, setSessionCookie } from './token';
 
 const registerSchema = z.object({
@@ -49,3 +51,10 @@ authRouter.post('/logout', (_req, res) => {
 authRouter.get('/me', requireAuth, async (req, res) => {
   res.json(await getProfile(currentUser(req).id));
 });
+
+/** Tells the login page which third-party sign-in buttons to show. */
+authRouter.get('/providers', (_req, res) => {
+  res.json({ providers: githubEnabled ? ['github'] : [] });
+});
+
+authRouter.use('/github', githubRouter);
