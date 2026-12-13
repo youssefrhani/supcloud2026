@@ -2,22 +2,25 @@ name: supcloud
 
 services:
   # Generates the database password and the JWT signing key on first start,
-  # so no secret has to live in the repository. They are kept in a volume.
+  # so no secret has to live in the repository. Each one is kept in its own
+  # volume, mounted only by the services that need it.
   secrets:
     image: alpine:3.20
+    network_mode: none
     command:
       - sh
       - -c
       - |
-        for name in db_password jwt_secret; do
-          if [ ! -s /secrets/$$name ]; then
-            head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /secrets/$$name
-            echo "generated $$name"
+        for secret in /secrets/db/db_password /secrets/app/jwt_secret; do
+          if [ ! -s "$$secret" ]; then
+            head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$$secret"
+            echo "generated $${secret##*/}"
           fi
+          chmod 0444 "$$secret"
         done
-        chmod 0444 /secrets/*
     volumes:
-      - secrets:/secrets
+      - db-secret:/secrets/db
+      - app-secret:/secrets/app
 
   db:
     image: postgres:17-alpine
@@ -25,10 +28,12 @@ services:
     environment:
       POSTGRES_USER: supcloud
       POSTGRES_DB: supcloud
-      POSTGRES_PASSWORD_FILE: /run/supcloud/db_password
+      POSTGRES_PASSWORD_FILE: /run/supcloud/db/db_password
     volumes:
       - db-data:/var/lib/postgresql/data
-      - secrets:/run/supcloud:ro
+      - db-secret:/run/supcloud/db:ro
+    networks:
+      - back
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U supcloud -d supcloud"]
       interval: 5s
@@ -47,14 +52,25 @@ services:
     environment:
       PORT: 4000
       DATA_DIR: /data
-      SECRETS_DIR: /run/supcloud
       DB_HOST: db
       DB_PORT: 5432
       DB_USER: supcloud
       DB_NAME: supcloud
+      DB_PASSWORD_FILE: /run/supcloud/db/db_password
+      JWT_SECRET_FILE: /run/supcloud/app/jwt_secret
     volumes:
       - uploads:/data
-      - secrets:/run/supcloud:ro
+      - db-secret:/run/supcloud/db:ro
+      - app-secret:/run/supcloud/app:ro
+    networks:
+      - front
+      - back
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     depends_on:
       db:
         condition: service_healthy
@@ -63,11 +79,26 @@ services:
     build: ./frontend
     restart: unless-stopped
     ports:
-      - "${HTTP_PORT:-8080}:80"
+      - "${HTTP_PORT:-8080}:8080"
+    networks:
+      - front
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+
+# The database is only reachable from the backend.
+networks:
+  front:
+  back:
+    internal: true
 
 volumes:
-  secrets:
+  db-secret:
+  app-secret:
   db-data:
   uploads:
