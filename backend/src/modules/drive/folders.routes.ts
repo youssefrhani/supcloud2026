@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { currentUser, requireAuth } from '../../middleware/auth';
 import * as folders from './folders.service';
 import { folderRef, idParam, updateSchema } from './params';
+import { streamFolderZip } from './zip.service';
 
 const createSchema = z.object({
   name: z.string().max(1000),
@@ -25,6 +26,11 @@ foldersRouter.post('/', async (req, res) => {
 // GET /api/folders/root or /api/folders/:id -> folder contents
 foldersRouter.get('/:id', async (req, res) => {
   res.json(await folders.listContents(currentUser(req).id, folderRef(req.params.id)));
+});
+
+// GET /api/folders/:id/zip (or /api/folders/root/zip for the whole drive)
+foldersRouter.get('/:id/zip', async (req, res) => {
+  await streamFolderZip(currentUser(req).id, folderRef(req.params.id), res);
 });
 
 foldersRouter.patch('/:id', async (req, res) => {

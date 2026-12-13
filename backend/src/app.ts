@@ -6,6 +6,7 @@ import { errorHandler, notFoundHandler } from './middleware/error';
 import { authRouter } from './modules/auth/auth.routes';
 import { filesRouter } from './modules/drive/files.routes';
 import { foldersRouter } from './modules/drive/folders.routes';
+import { trashRouter } from './modules/drive/trash.routes';
 import { usersRouter } from './modules/users/users.routes';
 
 export function createApp() {
@@ -26,6 +27,7 @@ export function createApp() {
   app.use('/api/users', usersRouter);
   app.use('/api/folders', foldersRouter);
   app.use('/api/files', filesRouter);
+  app.use('/api/trash', trashRouter);
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler);

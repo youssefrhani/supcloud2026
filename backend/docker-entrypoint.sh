@@ -13,5 +13,5 @@ if [ -z "$DATABASE_URL" ]; then
 fi
 export JWT_SECRET="${JWT_SECRET:-$(read_secret jwt_secret)}"
 
-npx prisma migrate deploy
+./node_modules/.bin/prisma migrate deploy
 exec node dist/index.js

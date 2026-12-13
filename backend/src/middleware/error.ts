@@ -22,9 +22,11 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     return;
   }
   if (err instanceof MulterError) {
-    const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
-    const message = err.code === 'LIMIT_FILE_SIZE' ? 'Storage quota exceeded' : err.message;
-    res.status(status).json({ error: { code: err.code, message } });
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      res.status(413).json({ error: { code: 'QUOTA_EXCEEDED', message: 'Storage quota exceeded' } });
+      return;
+    }
+    res.status(400).json({ error: { code: err.code, message: err.message } });
     return;
   }
   console.error(err);
