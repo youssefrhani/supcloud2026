@@ -31,11 +31,13 @@ Pour les visites suivantes, saisissez votre e-mail et votre mot de passe, puis c
 
 **Avec GitHub**
 
-Si le bouton **Continuer avec GitHub** est affiché, cliquez dessus et autorisez SUPCloud sur la page GitHub. Un compte est créé automatiquement à la première connexion. Si un compte SUPCloud existe déjà avec la même adresse e-mail (vérifiée sur GitHub), les deux sont reliés.
+Si le bouton **Continuer avec GitHub** est affiché, cliquez dessus et autorisez SUPCloud sur la page GitHub. Un compte est créé automatiquement à la première connexion.
 
-**Se déconnecter** : bouton ⎋ en bas à gauche, à côté de votre nom.
+Vous avez déjà un compte SUPCloud avec la même adresse e-mail ? Pour protéger ce compte, il n'est pas relié automatiquement : connectez-vous avec votre mot de passe, puis associez GitHub depuis **Paramètres → Connexions** (voir [section 9](#9-paramètres-du-compte)).
 
-> Après plusieurs essais de connexion infructueux, la connexion est temporairement bloquée. Patientez quelques minutes avant de réessayer.
+**Se déconnecter** : bouton en forme de flèche de sortie, en bas de la barre latérale à côté de votre nom. Sur téléphone, il se trouve en haut à droite, à côté de votre initiale.
+
+> Après 20 tentatives de connexion ou d'inscription en 15 minutes, les essais sont bloqués temporairement. Patientez quelques minutes avant de réessayer.
 
 ---
 
@@ -46,8 +48,12 @@ Si le bouton **Continuer avec GitHub** est affiché, cliquez dessus et autorisez
 - **Barre latérale** : accès à *Mes fichiers*, à la *Corbeille* et aux *Paramètres*.
 - **Jauge de stockage** : espace utilisé et espace encore disponible sur vos 30 Go. Elle devient orange au-delà de 75 % et rouge au-delà de 90 %.
 - **Fil d'Ariane** (en haut) : indique le dossier où vous êtes. Cliquez sur un niveau pour y revenir.
-- **Barre d'outils** : *Nouveau dossier*, *Importer*, *ZIP* (télécharger le dossier affiché).
-- **Liste** : dossiers puis fichiers, triés par nom, avec la taille et la date de modification. Le bouton **⋮** au bout de chaque ligne ouvre le menu d'actions.
+- **Barre d'outils** : *Nouveau dossier*, *Importer*, *Télécharger (ZIP)* (télécharge le dossier affiché).
+- **Liste** : dossiers puis fichiers, triés par nom, avec la taille et la date de modification. Le bouton **⋮** au bout de chaque ligne ouvre le menu d'actions :
+  - pour un dossier : *Ouvrir*, *Télécharger (ZIP)*, *Renommer*, *Déplacer vers…*, *Mettre à la corbeille* ;
+  - pour un fichier : *Aperçu* (si le type est pris en charge), *Télécharger*, *Renommer*, *Déplacer vers…*, *Mettre à la corbeille*.
+
+![Menu d'actions d'un fichier](images/menu.png)
 
 L'interface s'adapte aux écrans de téléphone :
 
@@ -61,7 +67,9 @@ L'interface s'adapte aux écrans de téléphone :
 - **Ouvrir** : cliquez sur son nom (ou double-cliquez sur la ligne).
 - **Revenir en arrière** : utilisez le fil d'Ariane.
 
-Deux éléments d'un même dossier ne peuvent pas porter le même nom (majuscules et minuscules sont considérées comme identiques). Les caractères `/` et `\` sont interdits.
+Deux éléments d'un même dossier ne peuvent pas porter le même nom (majuscules et minuscules sont considérées comme identiques). Un nom fait au plus 255 caractères ; les caractères `/` et `\` sont interdits.
+
+Renommer, déplacer ou supprimer un dossier : voir les sections [7](#7-renommer-et-déplacer) et [8](#8-la-corbeille).
 
 ---
 
@@ -74,7 +82,9 @@ Deux façons d'importer :
 - cliquez sur **Importer** et sélectionnez un ou plusieurs fichiers ;
 - ou **glissez-déposez** des fichiers depuis votre ordinateur sur la liste. Déposés sur un dossier de la liste, ils sont importés dans ce dossier.
 
-Un panneau en bas à droite affiche la **progression de chaque fichier**. Vous pouvez annuler un import en cours avec **✕**. Les imports continuent si vous changez de dossier. Une fois tout terminé, fermez le panneau avec **✕**.
+Seuls des fichiers peuvent être importés : pour un dossier entier, créez-le d'abord dans SUPCloud puis importez son contenu.
+
+Un panneau en bas à droite affiche la **progression de chaque fichier**. Vous pouvez annuler un import en cours avec **✕**. Les imports continuent si vous changez de dossier dans SUPCloud, mais **recharger ou fermer la page les interrompt**. Une fois tout terminé, fermez le panneau avec **✕**.
 
 Si un fichier du même nom existe déjà, le nouveau est renommé automatiquement, par exemple `rapport (1).pdf`.
 
@@ -88,13 +98,17 @@ Cliquez sur le nom d'un fichier pour l'ouvrir dans la **visionneuse**, sans le t
 
 | Type | Formats |
 |---|---|
-| Images | JPEG, PNG, GIF, WebP |
+| Images | JPEG (`.jpg`, `.jpeg`), PNG, GIF, WebP |
 | Vidéos | MP4, WebM (lecture avec avance rapide) |
 | Texte | TXT, LOG |
-| Markdown | MD (affiché mis en forme) |
+| Markdown | `.md`, `.markdown` (affiché mis en forme) |
 | Documents | PDF |
 
+Vous pouvez aussi utiliser le menu **⋮ → Aperçu**.
+
 ![Aperçu d'un fichier Markdown](images/apercu.png)
+
+![Aperçu d'une image](images/apercu-image.png)
 
 Dans la visionneuse :
 
@@ -110,7 +124,7 @@ Les autres types de fichiers sont simplement téléchargés quand on clique dess
 
 - **Un fichier** : menu **⋮ → Télécharger**.
 - **Un dossier complet** : menu **⋮ → Télécharger (ZIP)**. L'archive est créée au fil du téléchargement, ce qui fonctionne aussi pour de gros dossiers.
-- **Le dossier affiché** : bouton **ZIP** de la barre d'outils. À la racine, il télécharge tout votre espace.
+- **Le dossier affiché** : bouton **Télécharger (ZIP)** de la barre d'outils. À la racine, il télécharge tout votre espace. Le bouton est grisé quand le dossier est vide.
 
 Les éléments de la corbeille ne sont pas inclus dans les archives.
 
@@ -125,7 +139,9 @@ Les éléments de la corbeille ne sont pas inclus dans les archives.
 - **glisser-déposer** une ligne sur un dossier de la liste, ou sur un élément du fil d'Ariane (par exemple *Mes fichiers* pour remonter à la racine) ;
 - menu **⋮ → Déplacer vers…**, choisissez le dossier de destination dans l'arborescence, puis **Déplacer ici**.
 
-Un dossier ne peut pas être déplacé dans l'un de ses propres sous-dossiers.
+![Déplacer un fichier](images/deplacer.png)
+
+Un dossier ne peut pas être déplacé dans l'un de ses propres sous-dossiers : ceux-ci n'apparaissent pas dans l'arborescence.
 
 ---
 
@@ -154,7 +170,7 @@ Depuis la page **Corbeille** :
 - **Changer le mot de passe** : saisissez le mot de passe actuel puis le nouveau (deux fois). Vos autres sessions ouvertes (autres navigateurs, autres appareils) sont déconnectées.
   - Si vous vous êtes inscrit uniquement avec GitHub, cette section s'appelle **Définir un mot de passe** : vous pourrez ensuite vous connecter aussi avec votre e-mail.
 - **Connexions** :
-  - **Associer** relie votre compte GitHub, pour vous connecter avec le bouton « Continuer avec GitHub » ;
+  - **Associer** relie votre compte GitHub, pour vous connecter avec le bouton « Continuer avec GitHub ». C'est aussi la marche à suivre si GitHub vous indique qu'un compte SUPCloud utilise déjà votre adresse e-mail ;
   - **Dissocier** retire ce lien. Pour éviter de perdre l'accès à votre compte, cela n'est possible que si vous avez défini un mot de passe.
 
 ---
@@ -164,11 +180,17 @@ Depuis la page **Corbeille** :
 **Le bouton « Continuer avec GitHub » n'apparaît pas.**
 La connexion GitHub n'est pas configurée sur ce serveur. Voir le guide de déploiement dans la documentation technique.
 
-**Pourquoi mon espace utilisé n'a pas diminué après une suppression ?**
+**« Un compte SUPCloud utilise déjà cette adresse e-mail » quand je me connecte avec GitHub.**
+Vous avez déjà créé un compte avec votre e-mail et un mot de passe. Connectez-vous avec ce mot de passe, puis **Paramètres → Connexions → Associer**. Ensuite, le bouton GitHub vous connectera à ce compte.
+
+**Pourquoi mon espace utilisé n'a-t-il pas diminué après une suppression ?**
 L'élément est dans la corbeille. Supprimez-le définitivement ou videz la corbeille.
 
-**Un aperçu affiche « Aperçu non disponible ».**
-Ce type de fichier n'est pas pris en charge par la visionneuse : téléchargez-le pour l'ouvrir.
+**J'ai cliqué sur un fichier et il s'est téléchargé au lieu de s'ouvrir.**
+Ce type de fichier n'est pas pris en charge par la visionneuse (voir la [section 5](#5-consulter-un-fichier)) : il est téléchargé pour que vous puissiez l'ouvrir avec une application de votre ordinateur.
+
+**Un import a échoué avec « Espace de stockage insuffisant ».**
+Le fichier ne tient pas dans l'espace restant. Videz la corbeille ou supprimez des fichiers, puis réessayez. Si plusieurs fichiers étaient importés ensemble, aucun n'a été enregistré : relancez l'import.
 
 **J'ai été déconnecté.**
 La session dure 7 jours. Elle se termine aussi après un changement de mot de passe effectué depuis un autre appareil.
