@@ -1,9 +1,55 @@
 # SUPCloud
 
-Cloud file storage web application: a REST API (Node.js / Express), a React web client and a PostgreSQL database, all started with Docker Compose.
+Application web de stockage de fichiers en ligne : chaque utilisateur dispose de 30 Go pour importer, organiser, prévisualiser et télécharger ses fichiers.
+
+![Mes fichiers](docs/images/mes-fichiers.png)
+
+## Fonctionnalités
+
+- Inscription et connexion par e-mail (mots de passe hachés avec bcrypt) ou avec **GitHub (OAuth2)**
+- Quota de 30 Go par utilisateur, espace utilisé et restant affichés en permanence
+- Dossiers : création, renommage, déplacement (glisser-déposer ou sélecteur), téléchargement en **ZIP généré à la volée**
+- Fichiers : import multiple avec **barre de progression**, glisser-déposer depuis l'ordinateur, téléchargement, renommage, déplacement
+- **Corbeille** : restauration ou suppression définitive, vidage complet
+- **Visionneuse intégrée** : images, vidéos (MP4/WebM), texte, Markdown, PDF
+- Paramètres : nom, mot de passe, association/dissociation du compte GitHub
+- Interface responsive (ordinateur et mobile)
+
+## Architecture
+
+| Service | Technologie | Rôle |
+|---|---|---|
+| `frontend` | React 19, Vite, nginx | Interface web, relaie `/api` vers le backend |
+| `backend` | Node.js 22, Express 5, TypeScript, Prisma | API REST JSON, toute la logique métier |
+| `db` | PostgreSQL 17 | Métadonnées (utilisateurs, dossiers, fichiers) |
+
+Les fichiers sont stockés sur un volume Docker, jamais en base.
+
+## Démarrage
 
 ```bash
 docker compose up
 ```
 
-Then open http://localhost:8080.
+Ouvrir ensuite http://localhost:8080.
+
+Aucune configuration n'est nécessaire : les secrets (mot de passe de la base, clé JWT) sont générés au premier lancement. Pour activer la connexion GitHub ou changer le port, copier `.env.example` en `.env` (voir la documentation technique).
+
+## Documentation
+
+- [Documentation technique](docs/documentation-technique.md) : choix technologiques, déploiement, schéma de la base, API
+- [Manuel utilisateur](docs/manuel-utilisateur.md)
+
+## Structure du dépôt
+
+```
+.
+├── docker-compose.yml
+├── .env.example
+├── backend/            API REST (Express + Prisma)
+│   ├── prisma/         schéma et migrations SQL
+│   └── src/
+├── frontend/           client web (React)
+│   └── src/
+└── docs/               documentation technique et manuel utilisateur
+```
