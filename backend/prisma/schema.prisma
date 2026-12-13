@@ -1,0 +1,85 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  name         String
+  // Null for accounts created through OAuth that never set a password.
+  passwordHash String?  @map("password_hash")
+  // Incremented to invalidate every session (e.g. after a password change).
+  tokenVersion Int      @default(0) @map("token_version")
+  quotaBytes   BigInt   @map("quota_bytes")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  oauthAccounts OAuthAccount[]
+  folders       Folder[]
+  files         File[]
+
+  @@map("users")
+}
+
+model OAuthAccount {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  provider       String
+  providerUserId String   @map("provider_user_id")
+  login          String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUserId])
+  @@unique([userId, provider])
+  @@map("oauth_accounts")
+}
+
+model Folder {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String
+  ownerId   String    @map("owner_id") @db.Uuid
+  // Null means the folder sits at the root of the user's drive.
+  parentId  String?   @map("parent_id") @db.Uuid
+  // Set when the folder (or one of its ancestors) is in the trash.
+  trashedAt DateTime? @map("trashed_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  owner    User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  parent   Folder?  @relation("FolderTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children Folder[] @relation("FolderTree")
+  files    File[]
+
+  @@index([ownerId, parentId])
+  @@index([ownerId, trashedAt])
+  @@map("folders")
+}
+
+model File {
+  id         String    @id @default(uuid()) @db.Uuid
+  name       String
+  mimeType   String    @map("mime_type")
+  size       BigInt
+  // Name of the blob on the storage volume: <DATA_DIR>/files/<owner_id>/<storage_key>.
+  storageKey String    @unique @map("storage_key")
+  ownerId    String    @map("owner_id") @db.Uuid
+  folderId   String?   @map("folder_id") @db.Uuid
+  trashedAt  DateTime? @map("trashed_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  owner  User    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  folder Folder? @relation(fields: [folderId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, folderId])
+  @@index([ownerId, trashedAt])
+  @@map("files")
+}
