@@ -9,3 +9,6 @@ coverage/
 .DS_Store
 .vscode/
 .idea/
+
+# Local development uploads (DATA_DIR=./data)
+data/
