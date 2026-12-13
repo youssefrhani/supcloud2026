@@ -12,3 +12,6 @@ coverage/
 
 # Local development uploads (DATA_DIR=./data)
 data/
+
+# PDF exports of the docs (built locally, not versioned)
+docs/*.pdf
