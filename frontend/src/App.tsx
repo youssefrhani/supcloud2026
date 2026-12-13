@@ -3,7 +3,9 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { Layout } from './components/Layout';
 import { ToastProvider } from './components/Toasts';
+import { UploadsProvider } from './components/Uploads';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
+import { DrivePage } from './pages/DrivePage';
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -23,11 +25,14 @@ export default function App() {
             <Route
               element={
                 <RequireAuth>
-                  <Layout />
+                  <UploadsProvider>
+                    <Layout />
+                  </UploadsProvider>
                 </RequireAuth>
               }
             >
-              <Route path="/" element={<p>Mes fichiers</p>} />
+              <Route path="/" element={<DrivePage />} />
+              <Route path="/folders/:folderId" element={<DrivePage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
