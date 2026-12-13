@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { githubEnabled } from '../../config/env';
-import { badRequest, notFound, unauthorized } from '../../lib/errors';
+import { badRequest, notFound } from '../../lib/errors';
 import { prisma } from '../../lib/prisma';
 import { getUsage } from './storage.service';
 
@@ -47,7 +47,7 @@ export async function changePassword(
   if (user.passwordHash) {
     if (!currentPassword) throw badRequest('Current password is required');
     if (!(await verifyPassword(currentPassword, user.passwordHash))) {
-      throw unauthorized('Current password is incorrect');
+      throw badRequest('Current password is incorrect', 'WRONG_PASSWORD');
     }
   }
   const updated = await prisma.user.update({
