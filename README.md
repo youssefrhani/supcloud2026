@@ -41,8 +41,8 @@ Aucune configuration n'est nécessaire : les secrets (mot de passe de la base, c
 
 ## Documentation
 
-- [Documentation technique](docs/documentation-technique.md) : choix technologiques, déploiement, schéma de la base, API
-- [Manuel utilisateur](docs/manuel-utilisateur.md)
+- [Documentation technique](docs/documentation-technique.md) ([PDF](docs/documentation-technique.pdf)) : choix technologiques, déploiement, schéma de la base, API
+- [Manuel utilisateur](docs/manuel-utilisateur.md) ([PDF](docs/manuel-utilisateur.pdf))
 
 ## Structure du dépôt
 
