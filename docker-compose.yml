@@ -1,0 +1,73 @@
+name: supcloud
+
+services:
+  # Generates the database password and the JWT signing key on first start,
+  # so no secret has to live in the repository. They are kept in a volume.
+  secrets:
+    image: alpine:3.20
+    command:
+      - sh
+      - -c
+      - |
+        for name in db_password jwt_secret; do
+          if [ ! -s /secrets/$$name ]; then
+            head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /secrets/$$name
+            echo "generated $$name"
+          fi
+        done
+        chmod 0444 /secrets/*
+    volumes:
+      - secrets:/secrets
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: supcloud
+      POSTGRES_DB: supcloud
+      POSTGRES_PASSWORD_FILE: /run/supcloud/db_password
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - secrets:/run/supcloud:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U supcloud -d supcloud"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      secrets:
+        condition: service_completed_successfully
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: 4000
+      DATA_DIR: /data
+      SECRETS_DIR: /run/supcloud
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: supcloud
+      DB_NAME: supcloud
+    volumes:
+      - uploads:/data
+      - secrets:/run/supcloud:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    depends_on:
+      - backend
+
+volumes:
+  secrets:
+  db-data:
+  uploads:
