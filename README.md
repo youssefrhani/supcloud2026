@@ -2,6 +2,8 @@
 
 Application web de stockage de fichiers en ligne : chaque utilisateur dispose de 30 Go pour importer, organiser, prévisualiser et télécharger ses fichiers.
 
+Dépôt Git (historique complet) : https://github.com/youssefrhani/supcloud2026
+
 ![Mes fichiers](docs/images/mes-fichiers.png)
 
 ## Fonctionnalités
@@ -28,6 +30,8 @@ Les fichiers sont stockés sur un volume Docker, jamais en base. La base est sur
 ## Démarrage
 
 ```bash
+git clone https://github.com/youssefrhani/supcloud2026.git supcloud
+cd supcloud
 docker compose up
 ```
 

@@ -131,7 +131,7 @@ Le client ne fait qu'afficher les données et appeler l'API. Toutes les règles 
 ### Lancement
 
 ```bash
-git clone <url-du-depot> supcloud
+git clone https://github.com/youssefrhani/supcloud2026.git supcloud
 cd supcloud
 docker compose up
 ```
