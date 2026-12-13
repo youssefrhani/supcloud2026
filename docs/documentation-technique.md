@@ -157,6 +157,8 @@ Le fichier `.env` est exclu du dépôt Git (`.gitignore`).
    ```
 4. Redémarrer le backend : `docker compose up -d backend`.
 
+Une **GitHub App** (identifiant commençant par `Iv`) fonctionne aussi : renseigner la même *Callback URL* et accorder la permission de compte *Email addresses* en lecture seule. Sans cette permission, SUPCloud utilise l'e-mail public du profil GitHub.
+
 Le bouton « Continuer avec GitHub » apparaît alors sur les pages de connexion et d'inscription, et l'association devient possible depuis les paramètres.
 
 ### Persistance

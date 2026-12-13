@@ -54,20 +54,24 @@ export async function fetchProfile(code: string): Promise<GithubProfile> {
 
   const auth = { Authorization: `Bearer ${token.access_token}` };
   const [user, emails] = await Promise.all([
-    githubFetch<{ id: number; login: string; name: string | null }>('https://api.github.com/user', {
-      headers: auth,
-    }),
+    githubFetch<{ id: number; login: string; name: string | null; email: string | null }>(
+      'https://api.github.com/user',
+      { headers: auth },
+    ),
+    // A GitHub App without the "Email addresses" permission cannot read this
+    // list: fall back to the public email of the profile.
     githubFetch<{ email: string; primary: boolean; verified: boolean }[]>(
       'https://api.github.com/user/emails',
       { headers: auth },
-    ),
+    ).catch(() => []),
   ]);
   const primary = emails.find((e) => e.primary && e.verified) ?? emails.find((e) => e.verified);
+  const email = primary?.email ?? user.email;
   return {
     id: String(user.id),
     login: user.login,
     name: user.name || user.login,
-    email: primary ? normalizeEmail(primary.email) : null,
+    email: email ? normalizeEmail(email) : null,
   };
 }
 
