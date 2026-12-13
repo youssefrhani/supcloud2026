@@ -264,7 +264,7 @@ export function DrivePage() {
             title="Télécharger ce dossier en ZIP"
             disabled={entries.length === 0}
           >
-            <FileArchive size={17} /> ZIP
+            <FileArchive size={17} /> Télécharger (ZIP)
           </button>
           <input
             ref={fileInput}
