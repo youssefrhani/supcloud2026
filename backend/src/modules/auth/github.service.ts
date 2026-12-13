@@ -76,9 +76,13 @@ export async function fetchProfile(code: string): Promise<GithubProfile> {
 }
 
 /**
- * Signs in with a GitHub profile. Finds the linked account; otherwise links
- * the GitHub account to the user with the same verified email, or creates a
- * new user without a password.
+ * Signs in with a GitHub profile: returns the user the GitHub account is
+ * linked to, or creates a new user without a password.
+ *
+ * An existing SUPCloud account with the same email is never linked
+ * automatically: emails are not verified at registration, so anyone could
+ * have created that account. Its owner signs in with their password and
+ * links GitHub from the Settings page instead.
  */
 export async function loginWithGithub(profile: GithubProfile) {
   const account = await prisma.oAuthAccount.findUnique({
@@ -91,12 +95,9 @@ export async function loginWithGithub(profile: GithubProfile) {
     throw badRequest('Your GitHub account has no verified email address', 'OAUTH_NO_EMAIL');
   }
 
-  const existing = await prisma.user.findUnique({ where: { email: profile.email } });
+  const existing = await prisma.user.findUnique({ where: { email: profile.email }, select: { id: true } });
   if (existing) {
-    await prisma.oAuthAccount.create({
-      data: { userId: existing.id, provider: PROVIDER, providerUserId: profile.id, login: profile.login },
-    });
-    return existing;
+    throw conflict('An account already uses this email address; sign in and link GitHub from Settings', 'OAUTH_EMAIL_IN_USE');
   }
 
   return prisma.user.create({

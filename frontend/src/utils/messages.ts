@@ -20,6 +20,8 @@ const MESSAGES: Record<string, string> = {
   oauth_provider_error: 'GitHub ne répond pas, réessayez plus tard.',
   oauth_no_email: "Votre compte GitHub n'a pas d'adresse e-mail vérifiée.",
   oauth_already_linked: 'Ce compte GitHub est déjà lié à un autre utilisateur.',
+  oauth_email_in_use:
+    'Un compte SUPCloud utilise déjà cette adresse e-mail. Connectez-vous avec votre mot de passe, puis liez GitHub depuis les Paramètres.',
   session_expired: 'Votre session a expiré, reconnectez-vous.',
 };
 
