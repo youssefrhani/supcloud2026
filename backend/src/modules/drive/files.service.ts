@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { AppError, notFound } from '../../lib/errors';
+import { AppError, badRequest, notFound } from '../../lib/errors';
 import { prisma } from '../../lib/prisma';
 import { blobPath, removeBlob, removeTmp, storeBlob } from '../../lib/storage';
 import { getUsage } from '../users/storage.service';
@@ -24,44 +24,53 @@ export const quotaExceeded = () => new AppError(413, 'QUOTA_EXCEEDED', 'Storage 
 
 /**
  * Registers files written to the temporary directory by the upload handler.
- * Checks the quota, moves each blob into the store and records its metadata.
- * A name already used in the folder gets a " (n)" suffix.
+ * All or nothing: every name is validated first, then, in one transaction
+ * holding a lock on the user row, the quota is checked, each blob is moved
+ * into the store and its metadata recorded. The lock makes parallel uploads
+ * of the same user wait for each other, so together they cannot go past the
+ * quota. A name already used in the folder gets a " (n)" suffix.
  */
 export async function saveUploads(ownerId: string, folderId: string | null, uploads: UploadedBlob[]) {
+  const stored: string[] = [];
   try {
-    if (folderId) await getActiveFolder(ownerId, folderId);
-    const total = uploads.reduce((sum, u) => sum + u.size, 0);
-    const { remainingBytes } = await getUsage(ownerId);
-    if (total > remainingBytes) throw quotaExceeded();
+    if (uploads.length === 0) throw badRequest('No file received', 'NO_FILES');
+    const names = uploads.map((u) => sanitizeName(u.originalName));
+
+    return await prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT id FROM users WHERE id = ${ownerId}::uuid FOR UPDATE`;
+        if (folderId) await getActiveFolder(ownerId, folderId, tx);
+        const total = uploads.reduce((sum, u) => sum + u.size, 0);
+        const { remainingBytes } = await getUsage(ownerId, tx);
+        if (total > remainingBytes) throw quotaExceeded();
+
+        const saved = [];
+        for (const [i, upload] of uploads.entries()) {
+          const name = await availableName(ownerId, folderId, names[i], {}, tx);
+          const storageKey = crypto.randomUUID();
+          await storeBlob(upload.tmpPath, ownerId, storageKey);
+          stored.push(storageKey);
+          const file = await tx.file.create({
+            data: {
+              ownerId,
+              folderId,
+              name,
+              size: BigInt(upload.size),
+              mimeType: detectMimeType(name),
+              storageKey,
+            },
+          });
+          saved.push(fileDto(file));
+        }
+        return saved;
+      },
+      { timeout: 30_000 },
+    );
   } catch (err) {
     await removeTmp(uploads.map((u) => u.tmpPath));
+    await Promise.all(stored.map((key) => removeBlob(ownerId, key)));
     throw err;
   }
-
-  const saved = [];
-  for (const upload of uploads) {
-    const storageKey = crypto.randomUUID();
-    try {
-      const name = await availableName(ownerId, folderId, sanitizeName(upload.originalName));
-      await storeBlob(upload.tmpPath, ownerId, storageKey);
-      const file = await prisma.file.create({
-        data: {
-          ownerId,
-          folderId,
-          name,
-          size: BigInt(upload.size),
-          mimeType: detectMimeType(name),
-          storageKey,
-        },
-      });
-      saved.push(fileDto(file));
-    } catch (err) {
-      await removeTmp(uploads.map((u) => u.tmpPath));
-      await removeBlob(ownerId, storageKey);
-      throw err;
-    }
-  }
-  return saved;
 }
 
 export async function getFile(ownerId: string, fileId: string) {
