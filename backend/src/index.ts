@@ -1,5 +1,8 @@
 import { createApp } from './app';
 import { config } from './config/env';
+import { ensureStorageDirs } from './lib/storage';
+
+ensureStorageDirs();
 
 const app = createApp();
 
